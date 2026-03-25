@@ -1,6 +1,6 @@
-import { useEffect } from "react"
-import {useParams} from "react-router-dom"
-
+import { useEffect,useState } from "react"
+import {useParams,useNavigate} from "react-router-dom"
+import api from "../api/api"
 function EditTodo() {
 const { id } = useParams()
 const navigate = useNavigate()
@@ -35,16 +35,16 @@ const [formData, setFormData] = useState({
             finally{
                 setLoading(false)
             }
-            fetchTodo()
         }
+        fetchTodo()
     },[id])
 
     const handleSubmit= async (e)=>{
         e.preventDefault()
         setSaving(true) 
         try{
-        await api.put(`todo/update/${id}`,formData)
-        navigate("/todos")
+        await api.put(`todo/update/${id}/`,formData)
+        navigate("/")
         }catch(err){
             setError("Failed to update todo")
         }finally{
@@ -62,7 +62,7 @@ const [formData, setFormData] = useState({
 
     if(loading) return <div>Loading...</div>
     if(error) return <div>Something is wrong : {error} </div>
-
+    
   return (
             <div>
             <h2>Edit Todo</h2>
@@ -122,7 +122,7 @@ const [formData, setFormData] = useState({
                     </button>
                     <button
                         type="button"
-                        onClick={() => navigate("/todos")}
+                        onClick={() => navigate("/")}
                     >
                         Cancel
                     </button>
