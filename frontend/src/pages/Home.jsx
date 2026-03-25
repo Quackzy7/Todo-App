@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import api from "../api/api"
 import { useNavigate } from "react-router-dom"
+
 function Home() {
     const [todos, setTodos] = useState([])
     const [loading, setLoading] = useState(true)
@@ -10,10 +11,9 @@ function Home() {
     const [formData, setFormData] = useState({
         title: "",
         description: "",
-
         expected_completion_date: ""
-
     })
+
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -21,13 +21,10 @@ function Home() {
             try {
                 const response = await api.get('todos/')
                 setTodos(response.data)
-
-            }
-            catch (errorMsg) {
+            } catch (errorMsg) {
                 console.log(errorMsg)
                 setError(errorMsg.message)
-            }
-            finally {
+            } finally {
                 setLoading(false)
             }
         }
@@ -36,11 +33,9 @@ function Home() {
 
     const handleChange = (e) => {
         const { name, value } = e.target
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value,
-        }))
+        setFormData((prev) => ({ ...prev, [name]: value }))
     }
+
     const handleSubmit = async (e) => {
         e.preventDefault()
         setSaving(true)
@@ -70,110 +65,97 @@ function Home() {
             await api.delete(`todo/delete/${id}/`)
             setTodos(todos.filter((todo) => todo.id !== id))
         } catch (err) {
-            console.log(err)
             setError("Failed to delete todo")
         }
     }
 
-    if (error) return <div>Something is wrong : {error}</div>
+    if (error) return <div className="error-msg">Something is wrong: {error}</div>
+    if (loading) return <div>Loading...</div>
 
-    if (loading) return (<div>
-        Loading...
-    </div>)
+    return (
+        <div className="container">
 
-    return (<div>
-        <div>
-            <h2>Todos:</h2>
-            {todos.length === 0
-                ? <div>No todos yet!</div>
-                : ""
-            }
             <div>
-                <ol>
-                    {todos.map((todo) => {
-                        return (
-                            <li key={todo.id}>
+                <h2>Todos</h2>
+                {todos.length === 0 && <div className="empty-msg">No todos yet!</div>}
+                <ol className="todo-list">
+                    {todos.map((todo) => (
+                        <li key={todo.id} className="todo-item">
+                            <button
+                                type="button"
+                                className="status-btn"
+                                onClick={() => handleToggleStatus(todo)}
+                                style={{ backgroundColor: todo.status === "completed" ? "green" : "red" }}
+                            />
+                            <div
+                                className="todo-title"
+                                onClick={() => navigate(`/todos/${todo.id}`)}
+                            >
+                                {todo.title}
+                            </div>
+                            <div className="todo-actions">
+                                <button
+                                    className="btn-edit"
+                                    onClick={() => navigate(`/edit/${todo.id}`)}
+                                >
+                                    Update
+                                </button>
                                 <button
                                     type="button"
-                                    onClick={() => handleToggleStatus(todo)}
-                                    style={{
-                                        width: "16px",
-                                        height: "16px",
-                                        borderRadius: "50%",
-                                        backgroundColor: todo.status === "completed" ? "green" : "red",
-                                        border: "none",
-                                        cursor: "pointer",
-                                        display: "inline-block",
-                                        marginRight: "8px"
-                                    }}
-                                />
-                                <div
-                                    onClick={() => navigate(`/todos/${todo.id}`)}
-                                    style={{ cursor: "pointer" }}
+                                    className="btn-delete"
+                                    onClick={() => handleDelete(todo.id)}
                                 >
-                                    {todo.title}
-                                </div>
-                                <div>
-                                    <span><button onClick={() => navigate(`/edit/${todo.id}`)}>Update</button></span>
-                                    <span><button type="button" onClick={() => handleDelete(todo.id)}>Delete</button></span>
-                                </div>
-                            </li>
-                        )
-                    })}
+                                    Delete
+                                </button>
+                            </div>
+                        </li>
+                    ))}
                 </ol>
             </div>
-        </div>
-        <div>
-            Add a todo :
-            <form onSubmit={handleSubmit}>
 
-                <div>
-                    <label htmlFor="title">Title</label>
-                    <input
-                        id="title"
-                        type="text"
-                        name="title"
-                        value={formData.title}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <label htmlFor="description">Description</label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        value={formData.description}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
-
-
-                <div>
-                    <label htmlFor="expected_completion_date">Expected Completion Date</label>
-                    <input
-                        id="expected_completion_date"
-                        type="datetime-local"
-                        name="expected_completion_date"
-                        value={formData.expected_completion_date}
-                        onChange={handleChange}
-                        required
-                    />
-                </div>
-
-                <div>
-                    <button type="submit" disabled={saving}>
+            {/* Add Todo Form */}
+            <div className="card">
+                <h3>Add a Todo</h3>
+                <form onSubmit={handleSubmit}>
+                    <div className="form-group">
+                        <label htmlFor="title">Title</label>
+                        <input
+                            id="title"
+                            type="text"
+                            name="title"
+                            value={formData.title}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+                    <div className="form-group">
+                        <label htmlFor="description">Description</label>
+                        <textarea
+                            id="description"
+                            name="description"
+                            value={formData.description}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+                    <div className="form-group">
+                        <label htmlFor="expected_completion_date">Expected Completion Date</label>
+                        <input
+                            id="expected_completion_date"
+                            type="datetime-local"
+                            name="expected_completion_date"
+                            value={formData.expected_completion_date}
+                            onChange={handleChange}
+                            required
+                        />
+                    </div>
+                    <button type="submit" className="btn-primary" disabled={saving}>
                         {saving ? "Saving..." : "Save"}
                     </button>
+                </form>
+            </div>
 
-                </div>
-
-            </form>
         </div>
-
-    </div>
     )
 }
 
